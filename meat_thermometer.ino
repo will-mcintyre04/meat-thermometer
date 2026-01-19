@@ -1,15 +1,15 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-#define PIN_THERMISTOR 0
+#define PIN_THERMISTOR 15
 
 LiquidCrystal_I2C lcd(0x27, 20, 4);
 
-const double VCC = 5.0;
-const double RO = 116000.0;
-const double TO = 273.15 + 21;
+const double VCC = 3.3;
+const double RO = 4800.0;
+const double TO = 273.15 + 100;
 const double BETA = 3950.0;
-const double MAX_ADC = 1023.0;
+const double MAX_ADC = 4095.0;
 const double RFIX = 20000.0;
 
 double currentTemperature = 0;
@@ -29,10 +29,10 @@ void setup() {
 }
 
 void loop() { 
-  // int voltage = readThermistor(0, 100);
-  //scan_for_i2c();
-  Serial.println(analogRead(PIN_THERMISTOR));
-  delay(100);
+  int voltage = readThermistor(PIN_THERMISTOR, 100);
+  // scan_for_i2c();
+  // Serial.println(analogRead(PIN_THERMISTOR));
+  delay(1000);
 }
 
 int readThermistor(int thermistor_pin, int num_of_samples){
@@ -51,15 +51,18 @@ int readThermistor(int thermistor_pin, int num_of_samples){
   adcAverage /= num_of_samples;
 
   thermistorRes = ( RFIX * adcAverage) / ( MAX_ADC - adcAverage);
+  // thermistorRes = RFIX * ( (MAX_ADC / adcAverage) - 1);
 
   Serial.println(adcAverage);
-  Serial.println(adcAverage * (5.0 / 1023));
+  Serial.println(adcAverage * (3.3 / MAX_ADC));
   Serial.println(thermistorRes);
 
   tKelvin = (BETA * TO) / (BETA + (TO * log(thermistorRes / RO)));
   tCelcius = tKelvin - 273.15;
 
   Serial.println(tCelcius);
+  Serial.println("-----------");
+
   
   lcd.clear();
   lcd.setCursor(0, 0);
